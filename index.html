@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lernplattform &#8211; Klasse Konto erweitern</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,Arial,sans-serif;background:#f0f4f8;color:#1e293b;line-height:1.6;min-height:100vh}
+code{font-family:'Courier New',Courier,monospace;background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:.83em}
+.container{max-width:880px;margin:0 auto;padding:24px 16px}
+
+.page-header{background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 100%);color:#fff;padding:28px 32px;border-radius:16px;margin-bottom:20px;box-shadow:0 6px 24px rgba(30,58,138,.35)}
+.page-header h1{font-size:1.65rem;margin-bottom:4px}
+.page-header .sub{font-size:.88rem;opacity:.85;font-style:italic;margin-top:6px}
+.page-header .info{font-size:.85rem;opacity:.9;margin-top:8px;line-height:1.5}
+
+.score-card{background:#fff;border-radius:12px;padding:16px 22px;margin-bottom:20px;display:flex;align-items:center;gap:20px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.snum{font-size:2.4rem;font-weight:800;color:#1e3a8a;line-height:1}
+.smax{font-size:.78rem;color:#94a3b8}
+.sprog{flex:1}
+.sprog-label{font-size:.8rem;color:#64748b;margin-bottom:5px}
+.sbar{height:11px;background:#e2e8f0;border-radius:6px;overflow:hidden}
+.sbar-fill{height:100%;background:linear-gradient(90deg,#3b82f6,#10b981);border-radius:6px;transition:width .6s ease;width:0%}
+.mbadges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.mb{padding:2px 9px;border-radius:10px;font-size:.7rem;font-weight:700;background:#e2e8f0;color:#64748b;transition:all .3s}
+.mb.done{background:#dcfce7;color:#166534}
+.mb.partial{background:#fef9c3;color:#92400e}
+
+.info-box{background:#fff;border-radius:12px;margin-bottom:20px;box-shadow:0 2px 10px rgba(0,0,0,.08);overflow:hidden}
+.info-hdr{padding:12px 20px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none;transition:background .2s}
+.info-hdr:hover{filter:brightness(.97)}
+.info-hdr-blue{background:#eff6ff;border-bottom:1px solid #bfdbfe}
+.info-hdr-gray{background:#f8fafc;border-bottom:1px solid #e2e8f0}
+.info-hdr h3{font-size:.92rem;font-weight:700}
+.info-hdr-blue h3{color:#1d4ed8}
+.info-hdr-gray h3{color:#374151}
+.chevron{transition:transform .25s;font-size:.85rem}
+.chevron.open{transform:rotate(180deg)}
+.info-body{display:none}
+.info-body.open{display:block}
+
+.attrs-grid{display:grid;grid-template-columns:auto auto 1fr;gap:6px 16px;align-items:center;padding:16px 20px}
+.a-type{font-family:'Courier New',monospace;color:#7c3aed;font-size:.85rem}
+.a-name{font-family:'Courier New',monospace;color:#1d4ed8;font-size:.85rem;font-weight:700}
+.a-desc{font-size:.8rem;color:#64748b}
+.attrs-note{padding:0 20px 14px;font-size:.8rem;color:#64748b}
+
+.mcard{background:#fff;border-radius:14px;margin-bottom:28px;box-shadow:0 3px 14px rgba(0,0,0,.09);overflow:hidden;border:2px solid transparent;transition:border-color .4s}
+.mcard.all-ok{border-color:#10b981}
+.mcard.some-ok{border-color:#f59e0b}
+
+.mhdr{padding:14px 20px;display:flex;align-items:center;gap:14px;border-bottom:2px solid #f1f5f9}
+.mnum{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;flex-shrink:0;color:#fff}
+.m1 .mnum{background:#3b82f6}
+.m2 .mnum{background:#8b5cf6}
+.m3 .mnum{background:#f59e0b;color:#1a1a1a}
+.m4 .mnum{background:#10b981}
+.mtitle{font-family:'Courier New',monospace;font-size:1rem;font-weight:700}
+.m1 .mtitle{color:#1d4ed8}
+.m2 .mtitle{color:#7c3aed}
+.m3 .mtitle{color:#d97706}
+.m4 .mtitle{color:#059669}
+.mpts{margin-left:auto;padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:700}
+.m1 .mpts{background:#eff6ff;color:#1d4ed8}
+.m2 .mpts{background:#f5f3ff;color:#7c3aed}
+.m3 .mpts{background:#fffbeb;color:#d97706}
+.m4 .mpts{background:#ecfdf5;color:#059669}
+
+.rap{margin:14px 20px 0;background:#fffbeb;border-left:4px solid #f59e0b;padding:10px 14px;border-radius:0 8px 8px 0}
+.rap-lbl{font-size:.67rem;font-weight:800;color:#92400e;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:3px}
+.rap p{font-style:italic;color:#78350f;font-size:.87rem;line-height:1.5}
+
+.mdesc{padding:12px 20px 4px}
+.mdesc h4{font-size:.72rem;text-transform:uppercase;letter-spacing:.8px;color:#94a3b8;font-weight:700;margin-bottom:6px}
+.mdesc ul{list-style:none}
+.mdesc li{padding:2px 0 2px 18px;position:relative;font-size:.87rem;color:#475569}
+.mdesc li::before{content:'>';position:absolute;left:0;color:#94a3b8;font-size:.75rem;top:4px}
+
+.cwrap{margin:12px 20px 14px}
+.cblock{background:#1e1e2e;border-radius:10px;padding:16px 18px;overflow-x:auto;font-family:'Courier New',Courier,monospace;font-size:.85rem;line-height:2.05}
+.cl{display:flex;align-items:center;white-space:pre}
+.kw{color:#569cd6}
+.ty{color:#4ec9b0}
+.fn{color:#dcdcaa}
+.st{color:#ce9178}
+.cm{color:#6a9955;font-style:italic}
+.pl{color:#d4d4d4}
+
+.blank{font-family:'Courier New',Courier,monospace;font-size:.85rem;background:#252538;color:#fde68a;border:none;border-bottom:2px solid #f59e0b;padding:1px 5px;border-radius:3px 3px 0 0;outline:none;transition:all .25s;vertical-align:middle;min-width:30px}
+.blank:focus{background:#2d2d48;border-bottom-color:#60a5fa;color:#fff}
+.blank.ok{background:#1a2e1a;color:#4ade80;border-bottom-color:#4ade80}
+.blank.nope{background:#2e1a1a;color:#f87171;border-bottom-color:#f87171}
+.blank.free{color:#ce9178;border-bottom-color:#ce9178}
+.blank.free.ok{background:#1a2e1a;color:#4ade80;border-bottom-color:#4ade80}
+
+.abar{padding:12px 20px;display:flex;gap:8px;align-items:center;border-top:1px solid #f1f5f9;flex-wrap:wrap}
+.btn{padding:7px 17px;border:none;border-radius:8px;cursor:pointer;font-size:.87rem;font-weight:600;transition:all .2s;font-family:inherit}
+.btn-chk{background:#1e3a8a;color:#fff}
+.btn-chk:hover{background:#1d4ed8;transform:translateY(-1px);box-shadow:0 3px 10px rgba(30,58,138,.3)}
+.btn-rst{background:#f1f5f9;color:#64748b}
+.btn-rst:hover{background:#e2e8f0}
+.btn-sol{background:#ecfdf5;color:#059669;border:1px solid #a7f3d0;display:none}
+.btn-sol:hover{background:#d1fae5}
+.att-info{font-size:.76rem;color:#94a3b8;margin-left:auto}
+.att-info.hidden{display:none}
+
+.fb{margin:0 20px 10px;padding:10px 14px;border-radius:8px;font-size:.87rem;display:none}
+.fb.show{display:block}
+.fb.ok{background:#f0fdf4;border:1px solid #86efac;color:#15803d}
+.fb.partial{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+.fb.err{background:#fef2f2;border:1px solid #fca5a5;color:#b91c1c}
+.fb-sc{font-weight:700;font-size:1rem;margin-bottom:3px}
+
+.solbox{margin:0 20px 20px;border:2px solid #10b981;border-radius:10px;overflow:hidden;display:none}
+.solbox.show{display:block}
+.solhdr{background:#10b981;color:#fff;padding:8px 16px;font-size:.82rem;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.solhdr .tog{cursor:pointer;font-size:.76rem;opacity:.9;text-decoration:underline}
+.solcode{background:#0a1f12;padding:14px 18px;font-family:'Courier New',monospace;font-size:.84rem;color:#86efac;white-space:pre;overflow-x:auto}
+
+.footer{text-align:center;color:#94a3b8;font-size:.78rem;padding:24px 0 48px}
+
+@media(max-width:600px){
+  .page-header h1{font-size:1.3rem}
+  .cblock{font-size:.75rem;padding:12px}
+  .mtitle{font-size:.85rem}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header class="page-header">
+  <h1>Lernplattform: Klasse Konto erweitern</h1>
+  <div class="sub">Informatik &middot; Klasse 9 &middot; Java OOP</div>
+  <div class="info">Vervollst&auml;ndige die vier Methoden der erweiterten Konto-Klasse.<br>
+  Die Musterl&ouml;sung wird freigeschaltet, sobald du mindestens eine L&uuml;cke richtig ausgef&uuml;llt hast &ndash; oder nach 3 erfolglosen Versuchen.</div>
+</header>
+
+<div class="score-card">
+  <div>
+    <div class="snum" id="scoreNum">0</div>
+    <div class="smax">/ 15 Pt.</div>
+  </div>
+  <div class="sprog">
+    <div class="sprog-label">Gesamtfortschritt</div>
+    <div class="sbar"><div class="sbar-fill" id="scoreFill"></div></div>
+    <div class="mbadges">
+      <span class="mb" id="b1">1: einzahlen</span>
+      <span class="mb" id="b2">2: abheben</span>
+      <span class="mb" id="b3">3: ueberweisen</span>
+      <span class="mb" id="b4">4: zinsen</span>
+    </div>
+  </div>
+</div>
+
+<div class="info-box">
+  <div class="info-hdr info-hdr-gray" onclick="tog('base')">
+    <h3>Deine bisherige Klasse Konto.java (Basisversion &ndash; zum Nachschlagen)</h3>
+    <span class="chevron" id="chev-base">&#9660;</span>
+  </div>
+  <div class="info-body" id="body-base">
+    <div class="cblock" style="border-radius:0;margin:0">
+<div class="cl"><span class="kw">public class</span><span class="pl"> Konto {</span></div>
+<div class="cl"><span class="pl">    </span><span class="ty">String</span><span class="pl"> inhaber;</span></div>
+<div class="cl"><span class="pl">    </span><span class="ty">double</span><span class="pl"> kontostand;</span></div>
+<div class="cl"><span class="pl"></span></div>
+<div class="cl"><span class="pl">    </span><span class="kw">public</span><span class="pl"> </span><span class="fn">Konto</span><span class="pl">(</span><span class="ty">String</span><span class="pl"> name, </span><span class="ty">double</span><span class="pl"> startBetrag) {</span></div>
+<div class="cl"><span class="pl">        inhaber    = name;</span></div>
+<div class="cl"><span class="pl">        kontostand = startBetrag;</span></div>
+<div class="cl"><span class="pl">    }</span></div>
+<div class="cl"><span class="pl"></span></div>
+<div class="cl"><span class="pl">    </span><span class="kw">public void</span><span class="pl"> </span><span class="fn">einzahlen</span><span class="pl">(</span><span class="ty">double</span><span class="pl"> betrag)   { kontostand = kontostand + betrag; }</span></div>
+<div class="cl"><span class="pl">    </span><span class="kw">public void</span><span class="pl"> </span><span class="fn">abheben</span><span class="pl">(</span><span class="ty">double</span><span class="pl"> betrag)    { </span><span class="kw">if</span><span class="pl"> (kontostand &gt;= betrag) kontostand -= betrag; }</span></div>
+<div class="cl"><span class="pl">    </span><span class="kw">public void</span><span class="pl"> </span><span class="fn">kontostandAusgeben</span><span class="pl">()   { System.out.println(inhaber + </span><span class="st">": "</span><span class="pl"> + kontostand); }</span></div>
+<div class="cl"><span class="pl">    </span><span class="kw">public double</span><span class="pl"> </span><span class="fn">getKontostand</span><span class="pl">()     { </span><span class="kw">return</span><span class="pl"> kontostand; }</span></div>
+<div class="cl"><span class="pl">    </span><span class="kw">public String</span><span class="pl"> </span><span class="fn">getInhaber</span><span class="pl">()        { </span><span class="kw">return</span><span class="pl"> inhaber; }</span></div>
+<div class="cl"><span class="pl">    </span><span class="kw">public void</span><span class="pl"> </span><span class="fn">setInhaber</span><span class="pl">(</span><span class="ty">String</span><span class="pl"> n) { inhaber = n; }</span></div>
+<div class="cl"><span class="pl">    </span><span class="kw">public void</span><span class="pl"> </span><span class="fn">setKontostand</span><span class="pl">(</span><span class="ty">double</span><span class="pl"> s) { kontostand = s; }</span></div>
+<div class="cl"><span class="pl">}</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="info-box">
+  <div class="info-hdr info-hdr-blue" onclick="tog('attr')">
+    <h3>Neue Attribute der erweiterten Konto-Klasse</h3>
+    <span class="chevron open" id="chev-attr">&#9660;</span>
+  </div>
+  <div class="info-body open" id="body-attr">
+    <div class="attrs-grid">
+      <span class="a-type">int</span>
+      <span class="a-name">kontonummer</span>
+      <span class="a-desc">Eindeutige Kontonummer, z.&nbsp;B. 1001</span>
+
+      <span class="a-type">double</span>
+      <span class="a-name">ueberziehungsLimit</span>
+      <span class="a-desc">Maximaler &Uuml;berziehungsbetrag (immer positiv), z.&nbsp;B. 500.0</span>
+
+      <span class="a-type">double</span>
+      <span class="a-name">letzteAbbuchung</span>
+      <span class="a-desc">Speichert den zuletzt abgebuchten Betrag</span>
+    </div>
+    <div class="attrs-note">
+      Erweiterter Konstruktor: <code>new Konto(1001, "Anna", 1000.0, 500.0)</code>
+      &nbsp;&rarr;&nbsp; Kontonummer, Inhaber, Startbetrag, &Uuml;berziehungslimit
+    </div>
+  </div>
+</div>
+
+
+<!-- METHODE 1 -->
+<div class="mcard m1" id="card1">
+  <div class="mhdr">
+    <div class="mnum">1</div>
+    <div class="mtitle">einzahlen(double betrag)</div>
+    <div class="mpts">3 Punkte</div>
+  </div>
+  <div class="rap">
+    <div class="rap-lbl">Rap-Hinweis</div>
+    <p>"einzahlen(betrag) &ndash; positiv muss er sein,<br>
+    sonst kriegst du 'ne Fehlermeldung, komm da nicht rein."</p>
+  </div>
+  <div class="mdesc">
+    <h4>Was soll die Methode tun?</h4>
+    <ul>
+      <li>Ist der Betrag <strong>gr&ouml;&szlig;er als 0</strong>, wird er zum Kontostand addiert und eine Erfolgsmeldung mit Kontonummer ausgegeben.</li>
+      <li>Andernfalls wird eine Fehlermeldung ausgegeben (frei formulieren).</li>
+    </ul>
+  </div>
+  <div class="cwrap">
+    <div class="cblock">
+<div class="cl"><span class="kw">public void</span><span class="pl"> </span><span class="fn">einzahlen</span><span class="pl">(</span><span class="ty">double</span><span class="pl"> betrag) {</span></div>
+<div class="cl"><span class="pl">    </span><span class="kw">if</span><span class="pl"> ( </span><input class="blank" id="m1b1" size="15" placeholder="Bedingung"><span class="pl"> ) {</span></div>
+<div class="cl"><span class="pl">        kontostand = </span><input class="blank" id="m1b2" size="22" placeholder="Berechnung"><span class="pl">;</span></div>
+<div class="cl"><span class="pl">        System.out.println(</span><span class="st">"Einzahlung: "</span><span class="pl"> + betrag + </span><span class="st">" Euro auf Konto "</span><span class="pl"> + kontonummer);</span></div>
+<div class="cl"><span class="pl">    } </span><span class="kw">else</span><span class="pl"> {</span></div>
+<div class="cl"><span class="pl">        System.out.println(</span><span class="st">"</span><input class="blank free" id="m1b3" size="36" placeholder="Fehlermeldung frei formulieren..."><span class="st">"</span><span class="pl">);</span></div>
+<div class="cl"><span class="pl">    }</span></div>
+<div class="cl"><span class="pl">}</span></div>
+    </div>
+  </div>
+  <div class="abar">
+    <button class="btn btn-chk" onclick="checkM(1)">Ueberpruefen</button>
+    <button class="btn btn-rst" onclick="resetM(1)">Zuruecksetzen</button>
+    <button class="btn btn-sol" id="sol-btn1" onclick="toggleSol(1)">Musterloesung</button>
+    <span class="att-info hidden" id="att1"></span>
+  </div>
+  <div class="fb" id="fb1"></div>
+  <div class="solbox" id="sol1">
+    <div class="solhdr">
+      <span>Musterloesung &ndash; einzahlen</span>
+      <span class="tog" onclick="toggleSolCode(1)">ausblenden</span>
+    </div>
+    <div class="solcode" id="sc1">public void einzahlen(double betrag) {
+    if (betrag > 0) {
+        kontostand = kontostand + betrag;
+        System.out.println("Einzahlung: " + betrag + " Euro auf Konto " + kontonummer);
+    } else {
+        System.out.println("Fehler: Betrag muss groesser als 0 sein.");
+    }
+}</div>
+  </div>
+</div>
+
+
+<!-- METHODE 2 -->
+<div class="mcard m2" id="card2">
+  <div class="mhdr">
+    <div class="mnum">2</div>
+    <div class="mtitle">abheben(double betrag)</div>
+    <div class="mpts">5 Punkte</div>
+  </div>
+  <div class="rap">
+    <div class="rap-lbl">Rap-Hinweis</div>
+    <p>"abheben prueft das Limit, bevor es Geld gibt raus &ndash;<br>
+    unterschreitest du es, ist die Transaktion sofort aus."</p>
+  </div>
+  <div class="mdesc">
+    <h4>Was soll die Methode tun?</h4>
+    <ul>
+      <li>Ist Betrag <strong>kleiner oder gleich 0</strong> &rarr; Fehlermeldung ausgeben + Methode sofort per <code>return</code> beenden.</li>
+      <li>Pr&uuml;fen: <code>kontostand - betrag &gt;= -ueberziehungsLimit</code> &rarr; Abhebung durchf&uuml;hren, <code>letzteAbbuchung</code> speichern.</li>
+      <li>Andernfalls: Fehlermeldung ausgeben.</li>
+    </ul>
+  </div>
+  <div class="cwrap">
+    <div class="cblock">
+<div class="cl"><span class="kw">public void</span><span class="pl"> </span><span class="fn">abheben</span><span class="pl">(</span><span class="ty">double</span><span class="pl"> betrag) {</span></div>
+<div class="cl"><span class="pl">    </span><span class="kw">if</span><span class="pl"> ( </span><input class="blank" id="m2b1" size="13" placeholder="Bedingung"><span class="pl"> ) {</span></div>
+<div class="cl"><span class="pl">        System.out.println(</span><span class="st">"Fehler: Abhebebetrag muss positiv sein."</span><span class="pl">);</span></div>
+<div class="cl"><span class="pl">        </span><input class="blank" id="m2b2" size="8" placeholder="..."><span class="pl">;  </span><span class="cm">// Methode sofort beenden!</span></div>
+<div class="cl"><span class="pl">    }</span></div>
+<div class="cl"><span class="pl">    </span><span class="kw">if</span><span class="pl"> ( </span><input class="blank" id="m2b3" size="40" placeholder="Limit-Bedingung"><span class="pl"> ) {</span></div>
+<div class="cl"><span class="pl">        kontostand = </span><input class="blank" id="m2b4" size="22" placeholder="Berechnung"><span class="pl">;</span></div>
+<div class="cl"><span class="pl">        letzteAbbuchung = </span><input class="blank" id="m2b5" size="9" placeholder="..."><span class="pl">;</span></div>
+<div class="cl"><span class="pl">        System.out.println(</span><span class="st">"Abhebung: "</span><span class="pl"> + betrag + </span><span class="st">" Euro von Konto "</span><span class="pl"> + kontonummer);</span></div>
+<div class="cl"><span class="pl">    } </span><span class="kw">else</span><span class="pl"> {</span></div>
+<div class="cl"><span class="pl">        System.out.println(</span><span class="st">"Fehler: Ueberziehungslimit wuerde ueberschritten."</span><span class="pl">);</span></div>
+<div class="cl"><span class="pl">    }</span></div>
+<div class="cl"><span class="pl">}</span></div>
+    </div>
+  </div>
+  <div class="abar">
+    <button class="btn btn-chk" onclick="checkM(2)">Ueberpruefen</button>
+    <button class="btn btn-rst" onclick="resetM(2)">Zuruecksetzen</button>
+    <button class="btn btn-sol" id="sol-btn2" onclick="toggleSol(2)">Musterloesung</button>
+    <span class="att-info hidden" id="att2"></span>
+  </div>
+  <div class="fb" id="fb2"></div>
+  <div class="solbox" id="sol2">
+    <div class="solhdr">
+      <span>Musterloesung &ndash; abheben</span>
+      <span class="tog" onclick="toggleSolCode(2)">ausblenden</span>
+    </div>
+    <div class="solcode" id="sc2">public void abheben(double betrag) {
+    if (betrag <= 0) {
+        System.out.println("Fehler: Abhebebetrag muss positiv sein.");
+        return;
+    }
+    if (kontostand - betrag >= -ueberziehungsLimit) {
+        kontostand = kontostand - betrag;
+        letzteAbbuchung = betrag;
+        System.out.println("Abhebung: " + betrag + " Euro von Konto " + kontonummer);
+    } else {
+        System.out.println("Fehler: Ueberziehungslimit wuerde ueberschritten.");
+    }
+}</div>
+  </div>
+</div>
+
+
+<!-- METHODE 3 -->
+<div class="mcard m3" id="card3">
+  <div class="mhdr">
+    <div class="mnum">3</div>
+    <div class="mtitle">ueberweisen(double betrag, Konto zielKonto)</div>
+    <div class="mpts">4 Punkte</div>
+  </div>
+  <div class="rap">
+    <div class="rap-lbl">Rap-Hinweis</div>
+    <p>"Zieht hier ab, zahlt dort ein &ndash; alles in einer Methode drin,<br>
+    nur wenn Guthaben reicht, sonst laeuft's nicht, so ist der Sinn."</p>
+  </div>
+  <div class="mdesc">
+    <h4>Was soll die Methode tun?</h4>
+    <ul>
+      <li>Pr&uuml;fen: <code>kontostand - betrag &gt;= -ueberziehungsLimit</code></li>
+      <li>Wenn ja: Betrag vom Quellkonto abziehen, beim Zielkonto gutschreiben, <code>letzteAbbuchung</code> speichern.</li>
+      <li>Wenn nein: Fehlermeldung "Nicht genug Guthaben" ausgeben.</li>
+    </ul>
+  </div>
+  <div class="cwrap">
+    <div class="cblock">
+<div class="cl"><span class="kw">public void</span><span class="pl"> </span><span class="fn">ueberweisen</span><span class="pl">(</span><span class="ty">double</span><span class="pl"> betrag, </span><span class="ty">Konto</span><span class="pl"> zielKonto) {</span></div>
+<div class="cl"><span class="pl">    System.out.println(</span><span class="st">"Ueberweisung von Konto "</span><span class="pl"> + kontonummer</span></div>
+<div class="cl"><span class="pl">            + </span><span class="st">" an Konto "</span><span class="pl"> + zielKonto.kontonummer);</span></div>
+<div class="cl"><span class="pl">    </span><span class="kw">if</span><span class="pl"> ( </span><input class="blank" id="m3b1" size="40" placeholder="Limit-Bedingung"><span class="pl"> ) {</span></div>
+<div class="cl"><span class="pl">        kontostand = </span><input class="blank" id="m3b2" size="22" placeholder="Berechnung"><span class="pl">;</span></div>
+<div class="cl"><span class="pl">        letzteAbbuchung = </span><input class="blank" id="m3b3" size="9" placeholder="..."><span class="pl">;</span></div>
+<div class="cl"><span class="pl">        zielKonto.kontostand = </span><input class="blank" id="m3b4" size="30" placeholder="Berechnung"><span class="pl">;</span></div>
+<div class="cl"><span class="pl">        System.out.println(</span><span class="st">"Ueberweisung erfolgreich."</span><span class="pl">);</span></div>
+<div class="cl"><span class="pl">    } </span><span class="kw">else</span><span class="pl"> {</span></div>
+<div class="cl"><span class="pl">        System.out.println(</span><span class="st">"Fehler: Nicht genug Guthaben."</span><span class="pl">);</span></div>
+<div class="cl"><span class="pl">    }</span></div>
+<div class="cl"><span class="pl">}</span></div>
+    </div>
+  </div>
+  <div class="abar">
+    <button class="btn btn-chk" onclick="checkM(3)">Ueberpruefen</button>
+    <button class="btn btn-rst" onclick="resetM(3)">Zuruecksetzen</button>
+    <button class="btn btn-sol" id="sol-btn3" onclick="toggleSol(3)">Musterloesung</button>
+    <span class="att-info hidden" id="att3"></span>
+  </div>
+  <div class="fb" id="fb3"></div>
+  <div class="solbox" id="sol3">
+    <div class="solhdr">
+      <span>Musterloesung &ndash; ueberweisen</span>
+      <span class="tog" onclick="toggleSolCode(3)">ausblenden</span>
+    </div>
+    <div class="solcode" id="sc3">public void ueberweisen(double betrag, Konto zielKonto) {
+    System.out.println("Ueberweisung von Konto " + kontonummer
+            + " an Konto " + zielKonto.kontonummer);
+    if (kontostand - betrag >= -ueberziehungsLimit) {
+        kontostand = kontostand - betrag;
+        letzteAbbuchung = betrag;
+        zielKonto.kontostand = zielKonto.kontostand + betrag;
+        System.out.println("Ueberweisung erfolgreich.");
+    } else {
+        System.out.println("Fehler: Nicht genug Guthaben.");
+    }
+}</div>
+  </div>
+</div>
+
+
+<!-- METHODE 4 -->
+<div class="mcard m4" id="card4">
+  <div class="mhdr">
+    <div class="mnum">4</div>
+    <div class="mtitle">zinsenGutschreiben(double zinssatzInProzent)</div>
+    <div class="mpts">3 Punkte</div>
+  </div>
+  <div class="rap">
+    <div class="rap-lbl">Rap-Hinweis</div>
+    <p>"zinsenGutschreiben &ndash; nur wenn der Stand positiv,<br>
+    Kontostand mal Zinssatz durch hundert &ndash; so geht die Kalkulation progressiv."</p>
+  </div>
+  <div class="mdesc">
+    <h4>Was soll die Methode tun?</h4>
+    <ul>
+      <li>Nur wenn <code>kontostand &gt; 0</code>: Zinsbetrag berechnen &rarr; <code>kontostand * zinssatzInProzent / 100</code></li>
+      <li>Zinsbetrag zum Kontostand addieren.</li>
+      <li>Andernfalls: Meldung ausgeben (frei formulieren).</li>
+    </ul>
+  </div>
+  <div class="cwrap">
+    <div class="cblock">
+<div class="cl"><span class="kw">public void</span><span class="pl"> </span><span class="fn">zinsenGutschreiben</span><span class="pl">(</span><span class="ty">double</span><span class="pl"> zinssatzInProzent) {</span></div>
+<div class="cl"><span class="pl">    </span><span class="kw">if</span><span class="pl"> ( </span><input class="blank" id="m4b1" size="15" placeholder="Bedingung"><span class="pl"> ) {</span></div>
+<div class="cl"><span class="pl">        </span><span class="ty">double</span><span class="pl"> zinsbetrag = </span><input class="blank" id="m4b2" size="38" placeholder="Berechnung"><span class="pl">;</span></div>
+<div class="cl"><span class="pl">        kontostand = </span><input class="blank" id="m4b3" size="24" placeholder="Berechnung"><span class="pl">;</span></div>
+<div class="cl"><span class="pl">        System.out.println(</span><span class="st">"Zinsen ("</span><span class="pl"> + zinssatzInProzent + </span><span class="st">" %): +"</span><span class="pl"> + zinsbetrag + </span><span class="st">" Euro"</span><span class="pl">);</span></div>
+<div class="cl"><span class="pl">    } </span><span class="kw">else</span><span class="pl"> {</span></div>
+<div class="cl"><span class="pl">        System.out.println(</span><span class="st">"</span><input class="blank free" id="m4b4" size="40" placeholder="Meldung frei formulieren..."><span class="st">"</span><span class="pl">);</span></div>
+<div class="cl"><span class="pl">    }</span></div>
+<div class="cl"><span class="pl">}</span></div>
+    </div>
+  </div>
+  <div class="abar">
+    <button class="btn btn-chk" onclick="checkM(4)">Ueberpruefen</button>
+    <button class="btn btn-rst" onclick="resetM(4)">Zuruecksetzen</button>
+    <button class="btn btn-sol" id="sol-btn4" onclick="toggleSol(4)">Musterloesung</button>
+    <span class="att-info hidden" id="att4"></span>
+  </div>
+  <div class="fb" id="fb4"></div>
+  <div class="solbox" id="sol4">
+    <div class="solhdr">
+      <span>Musterloesung &ndash; zinsenGutschreiben</span>
+      <span class="tog" onclick="toggleSolCode(4)">ausblenden</span>
+    </div>
+    <div class="solcode" id="sc4">public void zinsenGutschreiben(double zinssatzInProzent) {
+    if (kontostand > 0) {
+        double zinsbetrag = kontostand * zinssatzInProzent / 100;
+        kontostand = kontostand + zinsbetrag;
+        System.out.println("Zinsen (" + zinssatzInProzent + " %): +" + zinsbetrag + " Euro");
+    } else {
+        System.out.println("Zinsen werden nur bei positivem Kontostand gutgeschrieben.");
+    }
+}</div>
+  </div>
+</div>
+
+<div class="footer">Informatik &middot; Klasse 9 &middot; Klasse Konto &middot; Java OOP</div>
+
+</div>
+
+<script>
+function n(s){
+  return s.trim().toLowerCase().replace(/\s+/g,'').replace(/;/g,'');
+}
+
+var METHODS = {
+  1:{
+    blanks:[
+      {id:'m1b1',pts:1,free:false,v:['betrag>0','0<betrag','betrag>0.0','0.0<betrag']},
+      {id:'m1b2',pts:1,free:false,v:['kontostand+betrag','betrag+kontostand']},
+      {id:'m1b3',pts:1,free:true}
+    ],
+    maxPts:3
+  },
+  2:{
+    blanks:[
+      {id:'m2b1',pts:1,free:false,v:['betrag<=0','0>=betrag','!(betrag>0)','betrag==0||betrag<0','betrag<0||betrag==0','!(betrag>0.0)','betrag<0.0||betrag==0.0','betrag<=0.0']},
+      {id:'m2b2',pts:1,free:false,v:['return']},
+      {id:'m2b3',pts:1,free:false,v:['kontostand-betrag>=-ueberziehungslimit','kontostand-betrag>=(-ueberziehungslimit)','kontostand-betrag>=(0-ueberziehungslimit)','(kontostand-betrag)>=-ueberziehungslimit','kontostand+ueberziehungslimit>=betrag','-ueberziehungslimit<=kontostand-betrag','kontostand>=betrag-ueberziehungslimit','kontostand-betrag>=-1*ueberziehungslimit','(kontostand-betrag)>=(-ueberziehungslimit)']},
+      {id:'m2b4',pts:1,free:false,v:['kontostand-betrag']},
+      {id:'m2b5',pts:1,free:false,v:['betrag']}
+    ],
+    maxPts:5
+  },
+  3:{
+    blanks:[
+      {id:'m3b1',pts:1,free:false,v:['kontostand-betrag>=-ueberziehungslimit','kontostand-betrag>=(-ueberziehungslimit)','(kontostand-betrag)>=-ueberziehungslimit','kontostand+ueberziehungslimit>=betrag','kontostand-betrag>=(0-ueberziehungslimit)','kontostand>=betrag-ueberziehungslimit']},
+      {id:'m3b2',pts:1,free:false,v:['kontostand-betrag']},
+      {id:'m3b3',pts:1,free:false,v:['betrag']},
+      {id:'m3b4',pts:1,free:false,v:['zielkonto.kontostand+betrag','betrag+zielkonto.kontostand','zielkonto.getkontostand()+betrag','betrag+zielkonto.getkontostand()']}
+    ],
+    maxPts:4
+  },
+  4:{
+    blanks:[
+      {id:'m4b1',pts:1,free:false,v:['kontostand>0','0<kontostand','kontostand>0.0','0.0<kontostand']},
+      {id:'m4b2',pts:1,free:false,v:['kontostand*zinssatzinprozent/100','kontostand/100*zinssatzinprozent','kontostand*zinssatzinprozent/100.0','kontostand/100.0*zinssatzinprozent','(kontostand*zinssatzinprozent)/100','(kontostand/100)*zinssatzinprozent','(kontostand*zinssatzinprozent)/100.0']},
+      {id:'m4b3',pts:1,free:false,v:['kontostand+zinsbetrag','zinsbetrag+kontostand']},
+      {id:'m4b4',pts:0,free:true}
+    ],
+    maxPts:3
+  }
+};
+
+var S = {scores:{1:0,2:0,3:0,4:0},att:{1:0,2:0,3:0,4:0}};
+
+function checkBlank(bl){
+  var el = document.getElementById(bl.id);
+  var val = el.value;
+  var ok;
+  if(bl.free){
+    ok = val.trim().length >= 3;
+    el.classList.toggle('ok',ok);
+    el.classList.remove('nope');
+  } else {
+    var nv = n(val);
+    ok = bl.v.some(function(a){return nv===n(a);});
+    el.classList.toggle('ok',ok);
+    el.classList.toggle('nope',!ok && val.trim().length>0);
+  }
+  return ok;
+}
+
+function checkM(m){
+  var meth = METHODS[m];
+  S.att[m]++;
+  var correct=0,graded=0,pts=0;
+  meth.blanks.forEach(function(bl){
+    var ok=checkBlank(bl);
+    if(bl.pts>0){graded++;if(ok){correct++;pts+=bl.pts;}}
+  });
+  S.scores[m]=pts;
+  refreshScore();
+
+  var fb=document.getElementById('fb'+m);
+  var card=document.getElementById('card'+m);
+  var badge=document.getElementById('b'+m);
+
+  if(correct===graded){
+    fb.className='fb show ok';
+    fb.innerHTML='<div class="fb-sc">Perfekt! '+pts+'/'+meth.maxPts+' Punkte &ndash; alle Luecken richtig!</div>';
+    card.classList.add('all-ok');card.classList.remove('some-ok');
+    badge.classList.add('done');badge.classList.remove('partial');
+  } else if(correct>0){
+    fb.className='fb show partial';
+    fb.innerHTML='<div class="fb-sc">'+correct+' von '+graded+' Luecken korrekt ('+pts+'/'+meth.maxPts+' Punkte)</div><div>Gut angefangen! Die Musterloessung wurde freigeschaltet.</div>';
+    card.classList.add('some-ok');
+    badge.classList.add('partial');
+    revealSol(m);
+  } else {
+    fb.className='fb show err';
+    var msg='<div class="fb-sc">Noch keine Luecke korrekt &ndash; 0/'+meth.maxPts+' Punkte</div><div>Tipp: Lies Rap-Hinweis und Beschreibung nochmal.</div>';
+    if(S.att[m]>=3){
+      msg+='<div style="margin-top:5px;font-weight:700">Nach 3 Versuchen wurde die Musterloessung freigeschaltet.</div>';
+      revealSol(m);
+    }
+    fb.innerHTML=msg;
+  }
+
+  var att=document.getElementById('att'+m);
+  att.textContent='Versuch '+S.att[m];
+  att.classList.remove('hidden');
+}
+
+function revealSol(m){
+  document.getElementById('sol'+m).classList.add('show');
+  document.getElementById('sol-btn'+m).style.display='inline-block';
+}
+
+function toggleSol(m){
+  var box=document.getElementById('sol'+m);
+  var btn=document.getElementById('sol-btn'+m);
+  if(box.classList.contains('show')){
+    box.classList.remove('show');
+    btn.textContent='Musterloesung';
+  } else {
+    box.classList.add('show');
+    btn.textContent='Loesung verbergen';
+  }
+}
+
+function toggleSolCode(m){
+  var sc=document.getElementById('sc'+m);
+  var tog=sc.parentElement.querySelector('.tog');
+  var hidden=sc.style.display==='none';
+  sc.style.display=hidden?'block':'none';
+  tog.textContent=hidden?'ausblenden':'einblenden';
+}
+
+function resetM(m){
+  METHODS[m].blanks.forEach(function(bl){
+    var el=document.getElementById(bl.id);
+    el.value='';el.classList.remove('ok','nope');
+  });
+  document.getElementById('fb'+m).className='fb';
+  document.getElementById('card'+m).classList.remove('all-ok','some-ok');
+  document.getElementById('b'+m).classList.remove('done','partial');
+  document.getElementById('att'+m).classList.add('hidden');
+  S.scores[m]=0;S.att[m]=0;
+  refreshScore();
+}
+
+function refreshScore(){
+  var total=Object.values(S.scores).reduce(function(a,b){return a+b;},0);
+  document.getElementById('scoreNum').textContent=total;
+  document.getElementById('scoreFill').style.width=(total/15*100)+'%';
+}
+
+function tog(key){
+  var body=document.getElementById('body-'+key);
+  var chev=document.getElementById('chev-'+key);
+  var open=body.classList.contains('open');
+  body.classList.toggle('open',!open);
+  chev.classList.toggle('open',!open);
+}
+
+document.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&e.target.classList.contains('blank')){
+    var mNum=parseInt(e.target.id.charAt(1));
+    if(!isNaN(mNum))checkM(mNum);
+  }
+});
+</script>
+</body>
+</html>
